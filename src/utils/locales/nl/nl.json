@@ -3,6 +3,7 @@
   "chooseCode": "Kies",
   "searchCoders": "Zoek naar programmeurs",
   "searchButton": "Zoeken",
+  "loadMore": "Meer laden",
   "showAlertCode": "Kies minstens één taal / framework",
   "showAlertCity": "{{searchCity}} lijkt niet een van de 100 grootste steden in {{formattedCountry}} te zijn. Of het is verkeerd gespeld.",
   "citiesList_1": "Stad. Leeg voor het hele land.",

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FC, ReactNode, createContext, useState } from "react";
+import { FC, ReactNode, createContext, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
@@ -37,7 +37,12 @@ type FetchContextType = {
   getHubberProfiles: (selectedIcons: string[], city: string) => Promise<void>;
   getIndividualProfile: (login: string) => Promise<void>;
   getIndividualRepos: (login: string) => Promise<void>;
+  loadMoreProfiles: () => Promise<void>;
+  hasMore: boolean;
+  loadingMore: boolean;
 };
+
+const PER_PAGE = 100;
 
 export const FetchContext = createContext<FetchContextType>({
   profiles: { items: [], total_count: 0, incomplete_results: false },
@@ -46,6 +51,9 @@ export const FetchContext = createContext<FetchContextType>({
   getHubberProfiles: async () => {},
   getIndividualProfile: async () => {},
   getIndividualRepos: async () => {},
+  loadMoreProfiles: async () => {},
+  hasMore: false,
+  loadingMore: false,
 });
 
 export const FetchProvider: FC<{ children: ReactNode }> = ({ children }) => {
@@ -57,17 +65,36 @@ export const FetchProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [profile, setProfile] = useState<Record<string, any>>({});
   const [repos, setRepos] = useState([]);
   const { t } = useTranslation();
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const lastQuery = useRef("");
+
+  // GitHub never returns more than 1,000 results per search
+  const hasMore = page * PER_PAGE < Math.min(profiles.total_count, 1000);
 
   const getHubberProfiles = async (selectedIcons: string[], city: string) => {
     if (city !== undefined) {
       try {
         const query = `language:${selectedIcons.join("+")}+location:${city}`;
         const res = await axios.get(
-          `https://api.github.com/search/users?q=${query}`,
+          `/api/github/search/users?q=${query}&per_page=${PER_PAGE}`,
         );
+        lastQuery.current = query;
+        setPage(1);
+        // const res = await axios.get(
+        //   `/api/github/search/users?q=${query}&per_page=100`,
+        // );
+        // const res = await axios.get(
+        //   `https://api.github.com/search/users?q=${query}`,
+        // );
 
         if (!res.data.items.length || res.data.items === undefined) {
           toast.error(t("noprofilesfound"));
+          setProfiles({
+            items: [],
+            total_count: 0,
+            incomplete_results: false,
+          });
         } else {
           setProfiles(await res.data);
           return await res.data;
@@ -81,46 +108,71 @@ export const FetchProvider: FC<{ children: ReactNode }> = ({ children }) => {
 
   const getIndividualProfile = async (login: string) => {
     try {
-      const res = await axios.get(
-        `https://api.github.com/users/${login}?client_id=${import.meta.env.VITE_GH_CID}&client_secret=${import.meta.env.VITE_GH_CSC}`,
-      );
+      const res = await axios.get(`/api/github/users/${login}`);
+      // const res = await axios.get(`https://api.github.com/users/${login}`);
       setProfile(await res.data);
       return await res.data;
     } catch (error) {
-      console.error("Profile fetch error:", error);
-      toast.error(t("profileerror"));
+      if (axios.isAxiosError(error) && error.response?.status === 403) {
+        toast.error(t("gitHubLimits"));
+      } else {
+        console.error("Profile fetch error:", error);
+        toast.error(t("profileerror"));
+      }
     }
   };
 
   const getIndividualRepos = async (login: string) => {
     try {
       const res = await axios.get(
-        `https://api.github.com/users/${login}/repos?client_id=${import.meta.env.VITE_GH_CID}&client_secret=${import.meta.env.VITE_GH_CSC}`,
+        `/api/github/users/${login}/repos?per_page=100`,
       );
+
       setRepos(await res.data);
       return await res.data;
     } catch (error) {
-      console.error("Repo fetch error:", error);
-      return;
-      // toast.error(t("profileerror"))
+      if (axios.isAxiosError(error) && error.response?.status === 403) {
+        toast.error(t("gitHubLimits"));
+      } else {
+        console.error("Repo fetch error:", error);
+        toast.error(t("profileerror"));
+      }
     }
   };
 
-  // useEffect(async () => {
-  //   // Octokit.js
-  // // https://github.com/octokit/core.js#readme
-  //   const octokit = new Octokit({
-  //     auth: 'YOUR-TOKEN'
-  //   })
+  const loadMoreProfiles = async () => {
+    if (loadingMore || !hasMore) return;
 
-  //   await octokit.request('PATCH /user', {
-  //     blog: 'https://github.com/blog',
-  //     name: 'monalisa octocat',
-  //     headers: {
-  //       'X-GitHub-Api-Version': '2022-11-28'
-  //     }
-  //   })
-  // })
+    const query = lastQuery.current;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+
+    try {
+      const res = await axios.get<GithubProfilesResponse>(
+        `/api/github/search/users?q=${query}&per_page=${PER_PAGE}&page=${nextPage}`,
+      );
+
+      // Ignore the response if a new search started in the meantime
+      if (lastQuery.current !== query) return;
+
+      setProfiles((prev) => {
+        const seen = new Set(prev.items.map((p) => p.id));
+        return {
+          ...res.data,
+          items: [
+            ...prev.items,
+            ...res.data.items.filter((p) => !seen.has(p.id)),
+          ],
+        };
+      });
+      setPage(nextPage);
+    } catch (error) {
+      console.error("Load more error:", error);
+      toast.error(t("fetcherror"));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   return (
     <FetchContext.Provider
@@ -131,6 +183,9 @@ export const FetchProvider: FC<{ children: ReactNode }> = ({ children }) => {
         getHubberProfiles,
         getIndividualProfile,
         getIndividualRepos,
+        loadMoreProfiles,
+        hasMore,
+        loadingMore,
       }}
     >
       {children}

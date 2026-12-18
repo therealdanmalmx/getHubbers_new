@@ -3,6 +3,7 @@
   "chooseCode": "Valitse",
   "searchCoders": "Etsi koodaajia",
   "searchButton": "Etsi",
+  "loadMore": "Lataa lisää",
   "showAlertCode": "Valitse vähintään yksi kieli / kehys",
   "showAlertCity": "{{searchCity}} ei näytä olevan yksi {{formattedCountry}} 100 suurimmasta kaupungista. Tai se voi olla kirjoitettu väärin.",
   "citiesList_1": "Kaupunki. Tyhjä koko maalle.",

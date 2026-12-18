@@ -7,7 +7,8 @@ import { SearchContext } from "../Context/SearchContext";
 import BackButton from "../components/BackButton";
 
 const Profiles = () => {
-  const { profiles } = useContext(FetchContext);
+  const { profiles, loadMoreProfiles, hasMore, loadingMore } =
+    useContext(FetchContext);
   const { selectedIcons, searchText } = useContext(SearchContext);
   const { formattedCountry } = useContext(CountryContext);
   const { t } = useTranslation();
@@ -39,7 +40,7 @@ const Profiles = () => {
   };
 
   return (
-    <div className="mx-8">
+    <div className="">
       <div className="flex flex-col items-center justify-center p-4 lg:flex-row">
         <BackButton route="/" />
         {profiles.items.length > 0 && (
@@ -79,6 +80,18 @@ const Profiles = () => {
           </div>
         ))}
       </div>
+      {hasMore && (
+        <div className="mb-8 flex justify-center">
+          <button
+            type="button"
+            onClick={loadMoreProfiles}
+            disabled={loadingMore}
+            className="rounded bg-nordic_salmon px-6 py-3 text-sm transition-colors duration-300 ease-in-out hover:bg-red-300 disabled:opacity-50"
+          >
+            {loadingMore ? "..." : t("loadMore", "Load more")}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

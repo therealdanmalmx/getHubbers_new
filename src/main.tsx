@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { Toaster } from "react-hot-toast";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import App from "./App.tsx";
+import Layout from "./components/Layout.tsx";
 import { CountryProvider } from "./Context/CountryContext.tsx";
 import { FetchProvider } from "./Context/FetchContext.tsx";
 import { SearchProvider } from "./Context/SearchContext.tsx";
@@ -30,10 +31,12 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <CountryProvider>
           <SearchProvider>
             <Routes>
-              <Route path="/" element={<App />} />
-              <Route path="/profiles" element={<Profiles />} />
-              <Route path="/profile/:login" element={<Profile />} />
-              <Route path="/profile-list" element={<SavedList />} />
+              <Route element={<Layout />}>
+                <Route path="/" element={<App />} />
+                <Route path="/profiles" element={<Profiles />} />
+                <Route path="/profile/:login" element={<Profile />} />
+                <Route path="/profile-list" element={<SavedList />} />
+              </Route>
             </Routes>
           </SearchProvider>
         </CountryProvider>

@@ -43,7 +43,13 @@ const SearchBar = () => {
                     toggleChosenIcons(icon.value);
                   }}
                 >
-                  <span className="pl-1 text-xs capitalize">{icon.name}</span>
+                  <span className="pl-1 text-xs capitalize">
+                    {icon.name === "cplusplus" ||
+                    icon.name === "dot-net" ||
+                    icon.name === "csharp"
+                      ? icon.value
+                      : icon.name}
+                  </span>
                 </i>
               )}
             </div>

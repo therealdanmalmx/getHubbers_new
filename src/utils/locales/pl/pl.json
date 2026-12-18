@@ -3,6 +3,7 @@
   "chooseCode": "Wybierz",
   "searchCoders": "Szukaj programistów",
   "searchButton": "Szukaj",
+  "loadMore": "Załaduj więcej",
   "showAlertCode": "Wybierz co najmniej jeden język / framework",
   "showAlertCity": "{{searchCity}} nie wydaje się być jednym ze 100 największych miast w {{formattedCountry}}. Lub może być błędnie napisane.",
   "citiesList_1": "Miasto. Puste dla całego kraju.",

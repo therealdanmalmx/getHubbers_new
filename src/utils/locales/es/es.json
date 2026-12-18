@@ -1,8 +1,9 @@
 {
-  "logoText": "Encuentra programadores donde están los programadores",
+  "logoText": "Donde están los programadores",
   "chooseCode": "Elegir",
   "searchCoders": "Buscar programadores",
   "searchButton": "Buscar",
+  "loadMore": "Cargar más",
   "showAlertCode": "Elige al menos un lenguaje / framework",
   "showAlertCity": "{{searchCity}} no parece ser una de las 100 ciudades más grandes en {{formattedCountry}}. O podría estar mal escrito.",
   "citiesList_1": "Ciudad. Vacío para todo el país.",

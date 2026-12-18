@@ -1,14 +1,12 @@
 import "./App.css";
 import Footer from "./components/Footer";
-import NavBar from "./components/NavBar";
 import SearchBar from "./components/SearchBar";
 import SearchField from "./components/SearchField";
 
 function App() {
   return (
     <div>
-      <div className="bg-nordic flex h-screen w-full flex-col justify-start px-4">
-        <NavBar />
+      <div className="flex h-[calc(100vh_-_550px)] w-full flex-col justify-between bg-nordic sm:h-[calc(100vh_-_400px)]">
         <SearchBar />
         <SearchField />
       </div>

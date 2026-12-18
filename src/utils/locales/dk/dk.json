@@ -3,6 +3,7 @@
   "chooseCode": "Vælg",
   "searchCoders": "Søg efter kodere",
   "searchButton": "Søg",
+  "loadMore": "Indlæs flere",
   "showAlertCode": "Vælg mindst ét sprog / framework",
   "showAlertCity": "{{searchCity}} ser ikke ud til at være en af de 100 største byer i {{formattedCountry}}. Eller det kan være stavet forkert.",
   "citiesList_1": "By. Tomt for hele landet.",

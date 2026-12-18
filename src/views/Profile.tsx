@@ -1,11 +1,12 @@
 import { t } from "i18next";
 import { useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { FaBookmark, FaGithub } from "react-icons/fa";
+import { FaCode, FaGithub, FaPlus } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { HiOutlineMail } from "react-icons/hi";
 import { IoIosGlobe } from "react-icons/io";
 import { MdOutlinePinDrop, MdOutlineWorkOutline } from "react-icons/md";
+
 import { useNavigate, useParams } from "react-router";
 import { Link } from "react-router-dom";
 import BackButton from "../components/BackButton";
@@ -45,7 +46,12 @@ const Profile = () => {
     );
   });
 
-  const uniqueLanguages = new Set(repoFiltered.filter(Boolean));
+  const noLogoLanguagesRemoved = repoFiltered.filter(
+    (repo: any) => !langugaesWithNoLogo.includes(repo),
+  );
+
+  const uniqueLanguages = new Set(noLogoLanguagesRemoved.filter(Boolean));
+  console.log({ uniqueLanguages });
 
   const addProfileToList = (id: number) => {
     if (savedList.some((p) => p.id === id)) {
@@ -79,20 +85,20 @@ const Profile = () => {
 
   return (
     <div className="mx-36 my-8">
-      <div className="flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <BackButton route="/profiles" />
-        <Link to="/profile-list">
-          <div className="mx-auto my-2 flex size-12 cursor-pointer flex-col items-center justify-center">
-            {savedList.length > 0 && (
+        {/* <Link to="/profile-list">
+          {savedList && savedList.length > 0 && (
+            <div className="mx-auto my-2 flex size-12 cursor-pointer flex-col items-center justify-center">
               <div className="text-nordic_blue relative flex cursor-pointer items-start justify-center duration-300 ease-in-out hover:text-blue-400">
                 <FaBookmark className="bg size-12 cursor-pointer" />
                 <span className="absolute cursor-pointer pt-1 text-xl font-bold text-white">
                   {savedList.length}
                 </span>
               </div>
-            )}
-          </div>
-        </Link>
+            </div>
+          )}
+        </Link> */}
       </div>
       <div className="flex flex-col justify-start rounded-lg bg-nordic_asccent p-5 lg:flex-row">
         <img
@@ -103,13 +109,13 @@ const Profile = () => {
         <div className="flex w-full flex-col justify-between lg:flex-row">
           <div className="mx-4 flex flex-col flex-wrap items-start justify-between space-y-2">
             <div>
-              <div className="flex items-center justify-start gap-4">
+              <div className="flex items-center justify-between gap-4">
                 <p className="w-fit whitespace-nowrap text-4xl font-bold text-white">
                   {profile.name}
                 </p>
                 {profile.hireable ? (
                   <div
-                    className="text-nordic_blue w-fit whitespace-nowrap rounded-full bg-nordic_light px-3 py-1 text-center text-xs"
+                    className="w-fit whitespace-nowrap rounded-full bg-nordic_light px-3 py-1 text-center text-xs text-nordic_blue"
                     title={t("availableForHire")}
                   >
                     {t("availableForHire")}
@@ -139,16 +145,18 @@ const Profile = () => {
               {profile.location && (
                 <div className="flex items-center gap-2">
                   <span>
-                    <MdOutlinePinDrop className="text-nordic_blue text-sm" />
+                    <MdOutlinePinDrop className="text-sm text-nordic_blue" />
                   </span>
-                  <span className="text-nordic_blue text-sm">
+                  <span className="text-sm text-nordic_blue">
                     {profile.location}{" "}
                   </span>
                 </div>
               )}
             </div>
           </div>
-          <div className={`flex flex-row items-center justify-center gap-2`}>
+          <div
+            className={`flex flex-row flex-wrap items-center justify-center gap-2`}
+          >
             {profile.html_url && (
               <Link
                 to={profile.html_url}
@@ -174,7 +182,7 @@ const Profile = () => {
                 title={`Website: ${profile.blog}`}
               >
                 <div className="flex w-max items-center gap-2 rounded-lg bg-nordic px-3 py-1">
-                  <IoIosGlobe className="text-nordic_blue size-6" />
+                  <IoIosGlobe className="size-6 text-nordic_blue" />
                   <span className="text-xs text-white">Webbplats</span>
                 </div>
               </Link>
@@ -186,7 +194,7 @@ const Profile = () => {
                 title={`X profile: ${profile.twitter_username}`}
                 aria-label={`See X profile: ${profile.twitter_username}`}
               >
-                <div className="bg-nordic_blue flex w-max items-center gap-2 rounded-lg px-2 py-1">
+                <div className="flex w-max items-center gap-2 rounded-lg bg-nordic_blue px-2 py-1">
                   <FaXTwitter className="size-6 text-nordic" />
                   {/* <span className="text-xs text-nordic">X / Twitter</span> */}
                 </div>
@@ -207,8 +215,13 @@ const Profile = () => {
       {!Array.from(uniqueLanguages).length ? (
         <span className="hidden" />
       ) : (
-        <div className="my-2 rounded-lg bg-nordic_shade p-4">
-          <p className="mb-2 text-nordic_salmon">Technology & Skills</p>
+        <div className="relative my-2 rounded-lg bg-nordic_shade p-4">
+          <div className="mb-2 flex items-center gap-2">
+            <FaCode className="size-4 text-nordic_salmon" />
+            <p className="my-2 text-xs uppercase text-nordic_salmon">
+              {t("techAndSkills")}
+            </p>
+          </div>
           <div className="flex flex-wrap gap-2">
             {Array.from(uniqueLanguages).map((language) =>
               language === undefined ||
@@ -216,12 +229,34 @@ const Profile = () => {
                 <span className="hidden" />
               ) : language === "less" ? (
                 <i
-                  className={`devicon-less-plain-wordmark colored text-3xl lg:text-5xl`}
+                  className={`devicon-less-plain-wordmark colored flex size-[110px] flex-col items-center justify-center rounded-lg bg-nordic text-3xl lg:text-5xl`}
                   title={`${language}`}
-                ></i>
+                >
+                  <p className="mt-2 text-center text-xs text-white">
+                    {getLanguageName(String(language ?? ""))}
+                  </p>
+                </i>
               ) : language == "emacs lisp" ? (
                 <i
                   className={`devicon-emacs-original colored flex size-[110px] flex-col items-center justify-center rounded-lg bg-nordic text-2xl lg:text-5xl`}
+                  title={`${language}`}
+                >
+                  <p className="mt-2 text-center text-xs text-white">
+                    {getLanguageName(String(language ?? ""))}
+                  </p>
+                </i>
+              ) : language == "purescript" ? (
+                <i
+                  className={`devicon-purescript-original colored flex size-[110px] flex-col items-center justify-center rounded-lg bg-nordic text-2xl lg:text-5xl`}
+                  title={`${language}`}
+                >
+                  <p className="mt-2 text-center text-xs text-white">
+                    {getLanguageName(String(language ?? ""))}
+                  </p>
+                </i>
+              ) : language == "webassembly" ? (
+                <i
+                  className={`devicon-wasm-original colored colored flex size-[110px] flex-col items-center justify-center rounded-lg bg-nordic text-2xl lg:text-5xl`}
                   title={`${language}`}
                 >
                   <p className="mt-2 text-center text-xs text-white">
@@ -256,12 +291,15 @@ const Profile = () => {
           </div>
         </div>
       )}
-      <div className="mt-2">
+      <div className="mt-2 flex justify-end">
         <button
           onClick={() => addProfileToList(profile.id)}
-          className="w-full bg-nordic_shade py-4 text-center text-nordic_salmon transition-colors duration-300 ease-in-out hover:bg-nordic_asccent"
+          className="flex w-fit items-center justify-start gap-2 overflow-hidden rounded-full bg-nordic_asccent p-4 text-left text-nordic_salmon hover:bg-nordic_shade"
         >
-          {t("addToList")}
+          <FaPlus className="size-6 text-nordic_blue" />
+          <span className="w-full text-nordic_blue">{t("addToList")}</span>
+          {/* <div className="text-nordic_blue w-0 shrink-0 -translate-x-4 overflow-hidden whitespace-nowrap opacity-0 transition-[width,transform,opacity] duration-300 ease-out group-hover:w-full group-hover:translate-x-0 group-hover:opacity-100">
+          </div> */}
         </button>
       </div>
     </div>

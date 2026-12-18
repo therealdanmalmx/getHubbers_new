@@ -3,6 +3,7 @@
   "chooseCode": "Välj",
   "searchCoders": "Leta efter kodare",
   "searchButton": "Sök",
+  "loadMore": "Ladda fler",
   "showAlertCode": "Välj minst ett språk / ramverk",
   "showAlertCity": "{{searchCity}} verkar inte vara en av de 100 största orterna i {{formattedCountry}}. Eller så kan det vara felstavat.",
   "citiesList_1": "Stad. Tomt för hela landet.",

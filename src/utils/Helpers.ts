@@ -71,6 +71,35 @@ export const langugaesWithNoLogo: any[] = [
   "kakounescript",
   "slint",
   "hack",
+  "vhdl",
+  "asl",
+  "janet",
+  "fennel",
+  "liquid",
+  "go template",
+  "mathematica",
+  "smalltalk",
+  "groff",
+  "lean",
+  "awk",
+  "viml",
+  "fluent",
+  "lilypond",
+  "ada",
+  "yacc",
+  "standard ml",
+  "ooc",
+  "roff",
+  "leo",
+  "m4",
+  "common lisp",
+  "tree-sitter query",
+  "bro",
+  "bikeshed",
+  "roc",
+  "io",
+  "openedge abl",
+  "saltstack",
 ];
 
 export const switchLanguage = (language: any) => {
@@ -131,6 +160,18 @@ export const switchLanguage = (language: any) => {
       break;
     case "perl 6":
       language = "perl";
+      break;
+    case "visual basic":
+      language = "visualbasic";
+      break;
+    case "jetbrains mps":
+      language = "jetbrains";
+      break;
+    case "webassembly":
+      language = "wasm";
+      break;
+    case "rpc":
+      language = "trpc";
       break;
     default:
       break;
@@ -193,6 +234,27 @@ export const getLanguageName = (language: string) => {
     matlab: "MATLAB",
     apex: "Apex",
     handlebars: "Handlebars",
+    "visual basic": "Visual Basic",
+    "jetbrains mps": "Jetbrains",
+    solidity: "Solidity",
+    less: "less",
+    pug: "Pug",
+    sass: "SASS",
+    vala: "Vala",
+    webassembly: "Web Assembly",
+    arduino: "Arduino",
+    haxe: "Haxe",
+    purescript: "Purescript",
+    xml: "XML",
+    "dot-net": ".NET",
+    asp: ".NET",
+    erlang: "Erlang",
+    cairo: "Cairo",
+    rpc: "RPC",
+    markdown: "Markdown",
+    json: "JSON",
+    nginx: "NGINX",
+    gleam: "Gleam",
   };
   return name[language];
 };
