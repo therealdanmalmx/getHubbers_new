@@ -10,6 +10,9 @@ type CountryContextType = {
   countryCode: string;
   setCountryCode: (code: string) => void;
   setCountry: (code: string) => void;
+  language: string;
+  localLanguage: string;
+  setPreferEnglish: (value: boolean) => void;
 };
 
 const COUNTRIES = {
@@ -36,6 +39,9 @@ export const CountryContext = createContext<CountryContextType>({
   countryCode: "",
   setCountryCode: () => {},
   setCountry: () => {},
+  language: "en",
+  localLanguage: "en",
+  setPreferEnglish: () => {},
 });
 
 export const CountryProvider: FC<{ children: ReactNode }> = ({ children }) => {
@@ -43,6 +49,9 @@ export const CountryProvider: FC<{ children: ReactNode }> = ({ children }) => {
 
   const [country, setCountry] = useState<string>("");
   const [countryCode, setCountryCode] = useState<string>("");
+  const [preferEnglish, setPreferEnglish] = useState(
+    () => localStorage.getItem("prefer_english") === "true",
+  );
 
   const getUserCountry = async () => {
     try {
@@ -75,6 +84,8 @@ export const CountryProvider: FC<{ children: ReactNode }> = ({ children }) => {
 
   const entry =
     COUNTRIES[countryCode as keyof typeof COUNTRIES] ?? COUNTRIES.gb;
+  // English is a choice of its own, so it is kept when the country changes
+  const language = preferEnglish ? "en" : entry.lang;
   const formattedCountry = countryCode ? t(entry.key) : "";
 
   useEffect(() => {
@@ -83,9 +94,15 @@ export const CountryProvider: FC<{ children: ReactNode }> = ({ children }) => {
     }
 
     setCountry(entry.name);
-    i18n.changeLanguage(entry.lang);
+    i18n.changeLanguage(language);
+    document.documentElement.lang = language;
     localStorage.setItem("country_code", countryCode);
-  }, [countryCode, entry.name, entry.lang]);
+  }, [countryCode, entry.name, language]);
+
+  useEffect(() => {
+    localStorage.setItem("prefer_english", String(preferEnglish));
+  }, [preferEnglish]);
+
   return (
     <CountryContext.Provider
       value={{
@@ -94,6 +111,9 @@ export const CountryProvider: FC<{ children: ReactNode }> = ({ children }) => {
         countryCode,
         setCountry,
         setCountryCode,
+        language,
+        localLanguage: entry.lang,
+        setPreferEnglish,
       }}
     >
       {children}

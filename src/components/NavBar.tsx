@@ -1,15 +1,9 @@
-// import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IoListCircle } from "react-icons/io5";
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { CountryContext } from "../Context/CountryContext";
 import gethubberslogo from "../assets/logos/gethubberslogo.png";
-import {
-  getDefaultLocale,
-  getLocales,
-  getLocaleTags,
-  isLocale,
-} from "../utils/locals";
 import { getSavedProfiles } from "../utils/savedList";
 
 const NavBar = () => {
@@ -25,8 +19,9 @@ const NavBar = () => {
   }, []);
 
   const { t } = useTranslation();
-  const { lang } = useParams();
-  const current = lang && isLocale(lang) ? lang : getDefaultLocale();
+  const { language, localLanguage, setPreferEnglish } =
+    useContext(CountryContext);
+
   return (
     <div className="z-10 flex h-16 w-full items-center justify-between bg-nordic px-4">
       <div>
@@ -40,36 +35,41 @@ const NavBar = () => {
         </Link>
       </div>
       <div className="flex w-fit items-center sm:gap-4">
-        <nav aria-label={t("nav.language")}>
-          <ul className="flex rounded-full bg-nordic_shade p-1 text-sm font-semibold">
-            {getLocales().map((l) => {
-              const active = l === current;
+        {/* Nothing to switch between in countries where English is the language */}
+        {localLanguage !== "en" && (
+          <div
+            role="group"
+            aria-label={t("chooseLanguage")}
+            className="flex rounded-full bg-nordic_shade p-1 text-sm font-semibold"
+          >
+            {[localLanguage, "en"].map((l) => {
+              const active = l === language;
               return (
-                <li key={l}>
-                  <Link
-                    to={`/${l}`}
-                    hrefLang={getLocaleTags(l).hreflang}
-                    aria-current={active ? "page" : undefined}
-                    className={`block rounded-full px-3 py-1 uppercase ${
-                      active
-                        ? "bg-nordic text-nordic_salmon"
-                        : "text-ink-muted hover:text-primary"
-                    }`}
-                  >
-                    {l}
-                  </Link>
-                </li>
+                <button
+                  key={l}
+                  type="button"
+                  lang={l}
+                  aria-pressed={active}
+                  onClick={() => setPreferEnglish(l === "en")}
+                  className={`block rounded-full px-3 py-1 uppercase ${
+                    active
+                      ? "bg-nordic text-nordic_salmon"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {l}
+                </button>
               );
             })}
-          </ul>
-        </nav>
+          </div>
+        )}
         {savedList && savedList.length > 0 && (
           <Link to="/profile-list">
             <div className="relative mx-auto my-2 flex size-12 cursor-pointer flex-col items-center justify-center">
               <div className="absolute right-1 top-0 z-10 flex size-4 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white">
                 {savedList.length}
               </div>
-              <div className="text-nordic_blue relative flex cursor-pointer items-start justify-center duration-300 ease-in-out hover:text-blue-400">
+              <div className="relative flex cursor-pointer items-start justify-center text-nordic_blue duration-300 ease-in-out hover:text-blue-400">
                 <IoListCircle className="bg size-10 cursor-pointer" />
               </div>
             </div>

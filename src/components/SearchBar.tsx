@@ -1,10 +1,11 @@
-import { t } from "i18next";
 import { useContext, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SearchContext } from "../Context/SearchContext";
 import iconsData from "../data/iconsData";
 
 const SearchBar = () => {
   const { selectedIcons, toggleChosenIcons } = useContext(SearchContext);
+  const { t } = useTranslation();
   const [showHelperText, setShowHelperText] = useState(false);
 
   useEffect(() => {

@@ -1,6 +1,6 @@
-import { t } from "i18next";
 import { useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { FaCode, FaGithub, FaPlus } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { HiOutlineMail } from "react-icons/hi";
@@ -23,6 +23,7 @@ import {
 } from "../utils/savedList";
 
 const Profile = () => {
+  const { t } = useTranslation();
   const [savedList, setSavedList] = useState(getSavedProfiles);
   const { login } = useParams();
   const { profile, repos, getIndividualProfile, getIndividualRepos } =
@@ -163,7 +164,7 @@ const Profile = () => {
               >
                 <div className="flex w-max items-center gap-2 rounded-lg bg-nordic_salmon px-3 py-1">
                   <FaGithub className="size-6 text-nordic" />
-                  <span className="text-xs">GitHub profil</span>
+                  <span className="text-xs">{t("githubProfile")}</span>
                 </div>
               </Link>
             )}
@@ -180,7 +181,7 @@ const Profile = () => {
               >
                 <div className="flex w-max items-center gap-2 rounded-lg bg-nordic px-3 py-1">
                   <IoIosGlobe className="size-6 text-nordic_blue" />
-                  <span className="text-xs text-white">Webbplats</span>
+                  <span className="text-xs text-white">{t("website")}</span>
                 </div>
               </Link>
             )}

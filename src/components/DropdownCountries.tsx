@@ -1,10 +1,11 @@
-import { t } from "i18next";
 import { useContext, useState } from "react";
 import { CircleFlag } from "react-circle-flags";
+import { useTranslation } from "react-i18next";
 import { IoChevronDownSharp, IoChevronUpOutline } from "react-icons/io5";
 import { CountryContext } from "../Context/CountryContext";
 
 const DropdownCountries = () => {
+  const { t } = useTranslation();
   const countryList = [
     { name: "Deutschland", code: "de" },
     { name: "Danmark", code: "dk" },
@@ -37,10 +38,10 @@ const DropdownCountries = () => {
     <div className="relative w-52">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-nordic flex w-full items-center justify-between rounded-full px-4 py-2"
+        className="flex w-full items-center justify-between rounded-full bg-nordic px-4 py-2"
       >
         <div className={"flex w-full items-center justify-between text-white"}>
-          <span className="text-nordic_salmon flex items-center gap-2">
+          <span className="flex items-center gap-2 text-nordic_salmon">
             <CircleFlag countryCode={selected.code} className="size-5" />
             {t(selected.name.toLowerCase())}
           </span>
@@ -51,7 +52,7 @@ const DropdownCountries = () => {
       </button>
 
       {isOpen && (
-        <div className="bg-nordic absolute bottom-full z-50 mb-2 max-h-60 w-full overflow-y-auto">
+        <div className="absolute bottom-full z-50 mb-2 max-h-60 w-full overflow-y-auto bg-nordic">
           {[...countryList]
             .sort((a, b) =>
               t(a.name.toLowerCase()).localeCompare(t(b.name.toLowerCase())),
@@ -65,7 +66,7 @@ const DropdownCountries = () => {
                   localStorage.setItem("country_code", country.code);
                   setIsOpen(false);
                 }}
-                className={`hover:bg-nordic_asccent flex cursor-pointer items-center gap-2 p-4 text-white ${country.name === selected.name && "bg-nordic_shade"}`}
+                className={`flex cursor-pointer items-center gap-2 p-4 text-white hover:bg-nordic_asccent ${country.name === selected.name && "bg-nordic_shade"}`}
               >
                 <CircleFlag countryCode={country.code} className="size-5" />
                 {t(country.name.toLowerCase())}

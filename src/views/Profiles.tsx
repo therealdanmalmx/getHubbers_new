@@ -10,7 +10,7 @@ const Profiles = () => {
   const { profiles, loadMoreProfiles, hasMore, loadingMore } =
     useContext(FetchContext);
   const { selectedIcons, searchText } = useContext(SearchContext);
-  const { formattedCountry } = useContext(CountryContext);
+  const { formattedCountry, language } = useContext(CountryContext);
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -21,11 +21,9 @@ const Profiles = () => {
     }
   }, [profiles, navigate]);
 
-  const country_code = localStorage.getItem("country_code") ?? "";
-
-  const counrySentence = (country_code: string, icons: string) => {
+  const counrySentence = (language: string, icons: string) => {
     let sentence: string = "";
-    switch (country_code) {
+    switch (language) {
       case "es":
       case "pt":
       case "fr":
@@ -46,7 +44,7 @@ const Profiles = () => {
         {profiles.items.length > 0 && (
           <div className="gap-6 text-center text-2xl font-bold uppercase text-nordic_salmon md:ml-20 md:text-left lg:flex-1 lg:text-5xl">
             {counrySentence(
-              country_code,
+              language,
               selectedIcons
                 .map((icon) => (icon === "csharp" ? "C#" : icon))
                 .join(", "),
