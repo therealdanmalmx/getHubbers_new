@@ -50,7 +50,7 @@ type FetchContextType = {
   loadingMore: boolean;
 };
 
-const PER_PAGE = 100;
+const PER_PAGE = 50;
 
 // Exported next to its provider on purpose, this only affects hot reload in dev
 // eslint-disable-next-line react-refresh/only-export-components
