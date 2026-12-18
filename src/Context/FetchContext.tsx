@@ -1,7 +1,15 @@
 import axios from "axios";
-import { FC, ReactNode, createContext, useRef, useState } from "react";
+import { t } from "i18next";
+import {
+  FC,
+  ReactNode,
+  createContext,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 import toast from "react-hot-toast";
-import { useTranslation } from "react-i18next";
+import { GithubRepo, GithubUser } from "../types/github";
 
 type GithubProfilesResponse = {
   incomplete_results: boolean;
@@ -32,8 +40,8 @@ type GithubProfilesResponse = {
 
 type FetchContextType = {
   profiles: GithubProfilesResponse;
-  profile: Record<string, any>;
-  repos: any[];
+  profile: Partial<GithubUser>;
+  repos: GithubRepo[];
   getHubberProfiles: (selectedIcons: string[], city: string) => Promise<void>;
   getIndividualProfile: (login: string) => Promise<void>;
   getIndividualRepos: (login: string) => Promise<void>;
@@ -44,6 +52,8 @@ type FetchContextType = {
 
 const PER_PAGE = 100;
 
+// Exported next to its provider on purpose, this only affects hot reload in dev
+// eslint-disable-next-line react-refresh/only-export-components
 export const FetchContext = createContext<FetchContextType>({
   profiles: { items: [], total_count: 0, incomplete_results: false },
   profile: {},
@@ -62,9 +72,8 @@ export const FetchProvider: FC<{ children: ReactNode }> = ({ children }) => {
     total_count: 0,
     incomplete_results: false,
   });
-  const [profile, setProfile] = useState<Record<string, any>>({});
-  const [repos, setRepos] = useState([]);
-  const { t } = useTranslation();
+  const [profile, setProfile] = useState<Partial<GithubUser>>({});
+  const [repos, setRepos] = useState<GithubRepo[]>([]);
   const [page, setPage] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
   const lastQuery = useRef("");
@@ -106,7 +115,8 @@ export const FetchProvider: FC<{ children: ReactNode }> = ({ children }) => {
     }
   };
 
-  const getIndividualProfile = async (login: string) => {
+  // Stable references, so Profile can list them as effect dependencies
+  const getIndividualProfile = useCallback(async (login: string) => {
     try {
       const res = await axios.get(`/api/github/users/${login}`);
       // const res = await axios.get(`https://api.github.com/users/${login}`);
@@ -120,9 +130,9 @@ export const FetchProvider: FC<{ children: ReactNode }> = ({ children }) => {
         toast.error(t("profileerror"));
       }
     }
-  };
+  }, []);
 
-  const getIndividualRepos = async (login: string) => {
+  const getIndividualRepos = useCallback(async (login: string) => {
     try {
       const res = await axios.get(
         `/api/github/users/${login}/repos?per_page=100`,
@@ -138,7 +148,7 @@ export const FetchProvider: FC<{ children: ReactNode }> = ({ children }) => {
         toast.error(t("profileerror"));
       }
     }
-  };
+  }, []);
 
   const loadMoreProfiles = async () => {
     if (loadingMore || !hasMore) return;

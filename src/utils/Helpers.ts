@@ -1,4 +1,4 @@
-export const langugaesWithNoLogo: any[] = [
+export const langugaesWithNoLogo: string[] = [
   "actionscript",
   "shaderlab",
   "jinja",
@@ -102,7 +102,7 @@ export const langugaesWithNoLogo: any[] = [
   "saltstack",
 ];
 
-export const switchLanguage = (language: any) => {
+export const switchLanguage = (language: string) => {
   switch (language) {
     case "css":
       language = "css3";

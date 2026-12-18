@@ -16,7 +16,11 @@ import {
   langugaesWithNoLogo,
   switchLanguage,
 } from "../utils/Helpers";
-import { getSavedProfiles, setSavedProfiles } from "../utils/savedList";
+import {
+  SavedProfile,
+  getSavedProfiles,
+  setSavedProfiles,
+} from "../utils/savedList";
 
 const Profile = () => {
   const [savedList, setSavedList] = useState(getSavedProfiles);
@@ -33,32 +37,25 @@ const Profile = () => {
     }
   }, []);
 
-  const repoFiltered: any = [];
-
-  repos.forEach((repo) => {
-    if (repo === undefined) {
-      return;
-    }
-
-    repoFiltered.push(
-      repo?.language?.toLowerCase() !== undefined &&
-        repo?.language?.toLowerCase(),
+  const repoLanguages = repos
+    .map((repo) => repo?.language?.toLowerCase())
+    .filter(
+      (language): language is string =>
+        !!language && !langugaesWithNoLogo.includes(language),
     );
-  });
 
-  const noLogoLanguagesRemoved = repoFiltered.filter(
-    (repo: any) => !langugaesWithNoLogo.includes(repo),
-  );
-
-  const uniqueLanguages = new Set(noLogoLanguagesRemoved.filter(Boolean));
+  const uniqueLanguages = new Set(repoLanguages);
   console.log({ uniqueLanguages });
 
-  const addProfileToList = (id: number) => {
-    if (savedList.some((p) => p.id === id)) {
+  const addProfileToList = () => {
+    // Nothing to save until the profile has loaded
+    if (profile.id === undefined) return;
+
+    if (savedList.some((p) => p.id === profile.id)) {
       toast.error(t("alreadyInList"));
       return;
     }
-    const updated = [...savedList, profile];
+    const updated = [...savedList, profile as SavedProfile];
     setSavedList(updated);
     setSavedProfiles(updated);
     toast.success(t("profileAddedToList"));
@@ -75,7 +72,7 @@ const Profile = () => {
     };
 
     loadProfile();
-  }, [login, navigate]);
+  }, [login, getIndividualProfile, getIndividualRepos]);
 
   useEffect(() => {
     if (!isLoading && Object.keys(profile).length === 0) {
@@ -293,7 +290,7 @@ const Profile = () => {
       )}
       <div className="mt-2 flex justify-end">
         <button
-          onClick={() => addProfileToList(profile.id)}
+          onClick={addProfileToList}
           className="flex w-fit items-center justify-start gap-2 overflow-hidden rounded-full bg-nordic_asccent p-4 text-left text-nordic_salmon hover:bg-nordic_shade"
         >
           <FaPlus className="size-6 text-nordic_blue" />

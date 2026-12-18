@@ -15,7 +15,7 @@ const SearchBar = () => {
     <div>
       <div className="grid w-full auto-rows-max grid-cols-5 justify-items-stretch gap-2 bg-nordic md:grid-flow-col md:grid-rows-3 lg:grid-flow-col lg:grid-cols-none lg:grid-rows-2 lg:items-start xl:grid-rows-none">
         {iconsData.map((icon) => {
-          let isSelected = selectedIcons.includes(icon.value);
+          const isSelected = selectedIcons.includes(icon.value);
           const iconColor =
             `devicon-${icon.name}-plain` +
             (isSelected ? " text-nordic_salmon" : " text-white") +

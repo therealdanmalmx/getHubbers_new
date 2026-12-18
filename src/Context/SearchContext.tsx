@@ -21,6 +21,13 @@ type SearchContextType = {
   searchText: string;
 };
 
+const cityModules = import.meta.glob<{ default: string[] }>(
+  "../utils/cities/*.ts",
+  { eager: true },
+);
+
+// Exported next to its provider on purpose, this only affects hot reload in dev
+// eslint-disable-next-line react-refresh/only-export-components
 export const SearchContext = createContext<SearchContextType>({
   selectedIcons: [],
   setSelectedIcons: () => {},
@@ -50,24 +57,16 @@ export const SearchProvider: FC<{ children: ReactNode }> = ({ children }) => {
     });
   };
 
-  const cityCache = new Map<string, string[]>();
   const countryCode = localStorage.getItem("country_code");
 
   useEffect(() => {
-    if (cityCache.has(countryCode!)) {
-      setCityList(cityCache.get(countryCode!)!);
-    } else {
-      const modules = import.meta.glob("../utils/cities/*.ts", { eager: true });
-      const module = modules[`../utils/cities/${countryCode}.ts`] as any;
+    const module = cityModules[`../utils/cities/${countryCode}.ts`];
 
-      if (module) {
-        cityCache.set(countryCode!, module.default);
-        setCityList(module.default);
-        cityList.forEach((c) => console.log(c));
-      } else {
-        console.error("Error loading cities:", countryCode);
-        setCityList([]);
-      }
+    if (module) {
+      setCityList(module.default);
+    } else {
+      console.error("Error loading cities:", countryCode);
+      setCityList([]);
     }
   }, [countryCode]);
 

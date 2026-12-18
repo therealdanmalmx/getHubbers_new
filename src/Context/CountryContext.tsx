@@ -28,6 +28,8 @@ const COUNTRIES = {
   ie: { name: "Ireland", key: "ireland", lang: "en" },
 } as const;
 
+// Exported next to its provider on purpose, this only affects hot reload in dev
+// eslint-disable-next-line react-refresh/only-export-components
 export const CountryContext = createContext<CountryContextType>({
   formattedCountry: "",
   country: "",
@@ -83,7 +85,7 @@ export const CountryProvider: FC<{ children: ReactNode }> = ({ children }) => {
     setCountry(entry.name);
     i18n.changeLanguage(entry.lang);
     localStorage.setItem("country_code", countryCode);
-  }, [countryCode]);
+  }, [countryCode, entry.name, entry.lang]);
   return (
     <CountryContext.Provider
       value={{

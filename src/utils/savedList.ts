@@ -1,6 +1,8 @@
+import { GithubUser } from "../types/github";
+
 const STORAGE_KEY = "profileList";
 
-export type SavedProfile = Record<string, any>;
+export type SavedProfile = GithubUser;
 
 export const getSavedProfiles = (): SavedProfile[] => {
   try {

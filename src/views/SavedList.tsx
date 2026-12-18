@@ -20,7 +20,7 @@ const SavedList = () => {
     if (!savedList.length) {
       navigate("/profiles");
     }
-  }, [savedList]);
+  }, [savedList, navigate]);
 
   return (
     <div>

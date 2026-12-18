@@ -19,7 +19,7 @@ const Profiles = () => {
     if (!profiles.items.length) {
       navigate("/");
     }
-  }, [profiles]);
+  }, [profiles, navigate]);
 
   const country_code = localStorage.getItem("country_code") ?? "";
 
