@@ -21,18 +21,15 @@ const DropdownCountries = () => {
     { name: "Sverige", code: "se" },
   ];
 
-  const { setCountryCode, setCountry } = useContext(CountryContext);
-  const getInitialCountry = () => {
-    const savedCode = localStorage.getItem("country_code");
-    return (
-      countryList.find((c) => c.code === savedCode) ??
-      countryList.find((c) => c.code === "gb")!
-    );
-  };
+  const { countryCode, setCountryCode, setCountry } =
+    useContext(CountryContext);
 
-  const [selected, setSelected] = useState<{ name: string; code: string }>(
-    getInitialCountry(),
-  );
+  // Follows the context, so it updates when the country is detected.
+  // The saved code is only used until the context has loaded.
+  const activeCode = countryCode || localStorage.getItem("country_code");
+  const selected =
+    countryList.find((c) => c.code === activeCode) ??
+    countryList.find((c) => c.code === "gb")!;
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -63,7 +60,6 @@ const DropdownCountries = () => {
               <div
                 key={country.code}
                 onClick={() => {
-                  setSelected(country);
                   setCountry(country.name);
                   setCountryCode(country.code);
                   localStorage.setItem("country_code", country.code);
