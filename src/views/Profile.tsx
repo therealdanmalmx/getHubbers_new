@@ -46,7 +46,6 @@ const Profile = () => {
     );
 
   const uniqueLanguages = new Set(repoLanguages);
-  console.log({ uniqueLanguages });
 
   const addProfileToList = () => {
     // Nothing to save until the profile has loaded

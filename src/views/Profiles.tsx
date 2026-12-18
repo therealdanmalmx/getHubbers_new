@@ -15,7 +15,6 @@ const Profiles = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    console.log(typeof profiles);
     if (!profiles.items.length) {
       navigate("/");
     }
