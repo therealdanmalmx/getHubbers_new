@@ -17,7 +17,7 @@ type SearchContextType = {
   selectedIcons: string[];
   setSelectedIcons: (value: string[]) => void;
   toggleChosenIcons: (icon: string) => void;
-  getSearchCity: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  getSearchCity: (input: string) => void;
   searchText: string;
 };
 
@@ -57,12 +57,13 @@ export const SearchProvider: FC<{ children: ReactNode }> = ({ children }) => {
     if (cityCache.has(countryCode!)) {
       setCityList(cityCache.get(countryCode!)!);
     } else {
-      const modules = import.meta.glob('../utils/cities/*.ts', { eager: true });
+      const modules = import.meta.glob("../utils/cities/*.ts", { eager: true });
       const module = modules[`../utils/cities/${countryCode}.ts`] as any;
 
       if (module) {
         cityCache.set(countryCode!, module.default);
         setCityList(module.default);
+        cityList.forEach((c) => console.log(c));
       } else {
         console.error("Error loading cities:", countryCode);
         setCityList([]);
@@ -70,43 +71,39 @@ export const SearchProvider: FC<{ children: ReactNode }> = ({ children }) => {
     }
   }, [countryCode]);
 
-  const getSearchCity = async (e: React.MouseEvent<HTMLButtonElement>) => {
-
+  const getSearchCity = async (input: string) => {
     if (selectedIcons.length === 0) {
-      toast.error(t("showAlertCode"))
+      toast.error(t("showAlertCode"));
+      return;
+    }
+
+    const searchCity = input.trim();
+    const matchedCity = cityList?.find(
+      (c) =>
+        c.toLocaleLowerCase().trim() === searchCity.toLocaleLowerCase().trim(),
+    );
+
+    if (searchCity && !matchedCity) {
+      toast.error(t("showAlertCity", { searchCity, formattedCountry }));
+      setSearchText("");
+      return;
+    }
+
+    // Empty input means search the whole country
+    const location = matchedCity ?? country;
+    if (matchedCity) {
+      setSearchText(matchedCity);
     } else {
-      let searchCity = (
-        (e.target as HTMLButtonElement)
-          .previousElementSibling as HTMLInputElement
-      )?.value.trim();
+      setSearchText("");
+    }
 
-      if (searchCity.length) {
-        if (cityList && new Set(cityList).has(searchCity)) {
-          setSearchText(searchCity);
-          const result: any = await getHubberProfiles(selectedIcons, searchCity);
-          if (!result)
-          {
-            return;
-          } else {
-            navigate("/profiles");
-          }
-
-        } else {
-          toast.error(
-            t("showAlertCity", {
-            searchCity,
-            formattedCountry,
-            }));
-        }
-      } else {
-          const result: any = await getHubberProfiles(selectedIcons, country);
-          if (!result)
-          {
-            return;
-          } else {
-            navigate("/profiles");
-          }
-      }
+    try {
+      await getHubberProfiles(selectedIcons, location);
+      // setSearchText("");
+      navigate("/profiles");
+    } catch (err) {
+      console.error(err);
+      // toast.error(t("searchFailed")); // add this key to your translations
     }
   };
 

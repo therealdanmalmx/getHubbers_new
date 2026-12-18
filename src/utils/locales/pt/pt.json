@@ -3,6 +3,7 @@
   "chooseCode": "Escolhe",
   "searchCoders": "Encontrar programadores",
   "searchButton": "Pescuiçar",
+  "loadMore": "Carregar mais",
   "showAlertCode": "Escolhe pelo menos uma lingua / biblioteca",
   "showAlertCity": "{{searchCity}} não parece ser uma das 100 maiores cidades em {{formattedCountry}}. Ou pode estar mal escrito.",
   "citiesList_1": "Cidade. Deixar vazio para o país inteiro.",
@@ -28,10 +29,18 @@
   "opendropdownclose": "fechar",
   "noprofilesfound": "Não foi encontrado nenhum perfil com base nos seus critérios de pesquisa",
   "searchFieldHeading": "Pesquise uma cidade ou deixe em branco para pesquisar em todo o país",
-  "searchFieldPlaceholder": "Cidade / em branco",
+  "searchFieldPlaceholder": "Cidade ou branco para todo o país",
   "developers": "programadores",
   "savedProfiles": "Seus perfis guardados",
   "profileerror": "Não foi possível carregar o perfil agora. Por favor, tente novamente mais tarde",
   "alreadyInList": "Perfil já adicionado",
-  "profileAddedToList": "Perfil adicionado aos itens guardados."
+  "profileAddedToList": "Perfil adicionado aos itens guardados.",
+  "chosenLanguages": "Linguagens / frameworks escolhidos",
+  "availableForHire": "Disponível para contratação",
+  "availableNotForHire": "Não disponível para contratação",
+  "gitHubLimits": "Atingiu o limite de pesquisas do GitHub. Tente novamente dentro de 60 minutos",
+  "addToList": "Adicionar à lista",
+  "backTo": "Voltar",
+  "homePage": "página de pesquisa",
+  "techAndSkills": "Tecnologia & competências"
 }

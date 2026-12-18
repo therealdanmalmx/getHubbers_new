@@ -1,5 +1,6 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LuCrosshair } from "react-icons/lu";
 import { CountryContext } from "../Context/CountryContext";
 import { SearchContext } from "../Context/SearchContext";
 
@@ -7,31 +8,43 @@ const SearchField = () => {
   const { getSearchCity } = useContext(SearchContext);
   const { formattedCountry } = useContext(CountryContext);
   const { t } = useTranslation();
+  const [cityInput, setCityInput] = useState("");
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); // stops the browser from reloading the page
+    getSearchCity(cityInput);
+  };
 
   return (
-    <div className={`flex flex-col justify-start small-screen:justify-start small-screen:pt-8 pt-20 lg:pt-32 space-y-4 items-center mx-auto ${window.innerHeight === 600 && "pt-12"}}`}>
-      <h1 className="w-full text-balance text-center text-lg lg:text-2xl xl:w-[500px]">
-        {t("searchFieldHeading", {
-          formattedCountry,
-        })}
+    <div
+      className={`mx-0 flex h-[calc(100%_-_550px)] flex-col items-center justify-center sm:mx-auto sm:h-[calc(100%_-_300px)] small-screen:justify-between small-screen:pt-8 ${window.innerHeight === 600 && "pt-12"}`}
+    >
+      <h1 className="my-4 flex w-fit items-center gap-2 text-balance rounded-full bg-nordic_shade px-4 py-2 text-center text-base text-nordic_salmon sm:text-lg">
+        <LuCrosshair />
+        {t("logoText")}
       </h1>
-      <div className="flex items-center justify-center w-11/12 lg:w-full">
+      <form
+        onSubmit={handleSubmit}
+        className="flex w-11/12 items-center justify-center lg:w-full"
+      >
         <input
-          type="text"
+          value={cityInput}
+          onChange={(e) => setCityInput(e.target.value)}
+          className="w-5/6 rounded-l-xl border-nordic_shade bg-nordic_shade p-4 text-nordic_salmon outline-none md:w-96 lg:p-5"
           placeholder={t("searchFieldPlaceholder", {
-          formattedCountry,
-        })}
-          className="w-5/6 border-2 border-r-0 border-gray-500 p-4 outline-none md:w-96"
+            formattedCountry,
+          })}
         />
         <button
-          onClick={getSearchCity}
-          className="border-2 border-l-0 border-black bg-black p-4 text-white"
-        > Search
-          {/* {t("searchButton", {
-          formattedCountry,
-        })} */}
+          className="rounded-r-xl border-nordic_salmon bg-nordic_salmon p-4 font-bold text-nordic"
+          type="submit"
+        >
+          {t("searchButton")}
+          <span className="mx-2 hidden rounded bg-red-300 px-3 py-1 font-mono text-base font-semibold lg:inline-flex">
+            ↵ Enter
+          </span>
         </button>
-      </div>
+      </form>
     </div>
   );
 };

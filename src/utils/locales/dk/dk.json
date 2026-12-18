@@ -3,6 +3,7 @@
   "chooseCode": "Vælg",
   "searchCoders": "Søg efter kodere",
   "searchButton": "Søg",
+  "loadMore": "Indlæs flere",
   "showAlertCode": "Vælg mindst ét sprog / framework",
   "showAlertCity": "{{searchCity}} ser ikke ud til at være en af de 100 største byer i {{formattedCountry}}. Eller det kan være stavet forkert.",
   "citiesList_1": "By. Tomt for hele landet.",
@@ -28,12 +29,18 @@
   "opendropdownclose": "lukke",
   "noprofilesfound": "Ingen profiler fundet baseret på dine valg.",
   "searchFieldHeading": "Søg efter et sted eller lad stå tomt for at søge i hele landet",
-  "searchFieldPlaceholder": "Indtast by / lad stå tomt",
+  "searchFieldPlaceholder": "By eller tomt for hele landet",
   "missingIconAlert": "Vælg mindst ét sprog / framework",
   "developers": "udviklere",
   "savedProfiles": "Dine gemte profiler",
   "profileerror": "Kunne ikke indlæse profilen lige nu. Prøv igen senere",
-  "profileAddedToList": "Profil føjet til gemte elementer."
-
-
+  "profileAddedToList": "Profil føjet til gemte elementer.",
+  "chosenLanguages": "Valgte sprog / frameworks",
+  "availableForHire": "Tilgængelig for ansættelse",
+  "availableNotForHire": "Ikke tilgængelig for ansættelse",
+  "gitHubLimits": "Du har nået GitHubs søgegrænse. Prøv igen om 60 minutter",
+  "addToList": "Føj til listen",
+  "backTo": "Tilbage",
+  "homePage": "søgeside",
+  "techAndSkills": "Teknologi & færdigheder"
 }

@@ -1,19 +1,21 @@
 import { t } from "i18next";
 import { useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import {
-  FaBookmark,
-  FaCheckCircle,
-  FaChevronCircleLeft,
-  FaGithub,
-} from "react-icons/fa";
+import { FaCode, FaGithub, FaPlus } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
-import { GoXCircleFill } from "react-icons/go";
-import { IoIosGlobe, IoIosMail } from "react-icons/io";
+import { HiOutlineMail } from "react-icons/hi";
+import { IoIosGlobe } from "react-icons/io";
+import { MdOutlinePinDrop, MdOutlineWorkOutline } from "react-icons/md";
+
 import { useNavigate, useParams } from "react-router";
 import { Link } from "react-router-dom";
+import BackButton from "../components/BackButton";
 import { FetchContext } from "../Context/FetchContext";
-import { langugaesWithNoLogo, switchLanguage } from "../utils/Helpers";
+import {
+  getLanguageName,
+  langugaesWithNoLogo,
+  switchLanguage,
+} from "../utils/Helpers";
 import { getSavedProfiles, setSavedProfiles } from "../utils/savedList";
 
 const Profile = () => {
@@ -34,10 +36,22 @@ const Profile = () => {
   const repoFiltered: any = [];
 
   repos.forEach((repo) => {
-    repoFiltered.push(repo?.language?.toLowerCase());
+    if (repo === undefined) {
+      return;
+    }
+
+    repoFiltered.push(
+      repo?.language?.toLowerCase() !== undefined &&
+        repo?.language?.toLowerCase(),
+    );
   });
 
-  const uniqueLanguages = new Set(repoFiltered);
+  const noLogoLanguagesRemoved = repoFiltered.filter(
+    (repo: any) => !langugaesWithNoLogo.includes(repo),
+  );
+
+  const uniqueLanguages = new Set(noLogoLanguagesRemoved.filter(Boolean));
+  console.log({ uniqueLanguages });
 
   const addProfileToList = (id: number) => {
     if (savedList.some((p) => p.id === id)) {
@@ -70,100 +84,90 @@ const Profile = () => {
   }, [isLoading, profile, navigate]);
 
   return (
-    <div className="mx-2 lg:m-0">
-      <div className="flex justify-between">
-        <div onClick={() => navigate(-1)}>
-          <FaChevronCircleLeft className="mx-auto my-2 size-12 cursor-pointer duration-300 ease-in-out hover:rounded-full hover:bg-slate-500 lg:mx-36" />
-        </div>
-        <Link to="/profile-list">
-          <div className="mx-auto my-2 flex size-12 cursor-pointer flex-col items-center justify-center lg:mx-36">
-            {savedList.length > 0 && (
-              <div className="relative flex cursor-pointer items-start justify-center duration-300 ease-in-out hover:text-slate-500">
-                <FaBookmark className="size-12 cursor-pointer" />
+    <div className="mx-36 my-8">
+      <div className="mb-2 flex items-center justify-between">
+        <BackButton route="/profiles" />
+        {/* <Link to="/profile-list">
+          {savedList && savedList.length > 0 && (
+            <div className="mx-auto my-2 flex size-12 cursor-pointer flex-col items-center justify-center">
+              <div className="text-nordic_blue relative flex cursor-pointer items-start justify-center duration-300 ease-in-out hover:text-blue-400">
+                <FaBookmark className="bg size-12 cursor-pointer" />
                 <span className="absolute cursor-pointer pt-1 text-xl font-bold text-white">
                   {savedList.length}
                 </span>
               </div>
-            )}
-          </div>
-        </Link>
+            </div>
+          )}
+        </Link> */}
       </div>
-      <div className="mx-auto flex h-4/6 w-full flex-col justify-start border-2 p-2 lg:w-10/12 lg:flex-row">
+      <div className="flex flex-col justify-start rounded-lg bg-nordic_asccent p-5 lg:flex-row">
         <img
           src={profile.avatar_url}
           alt=""
-          className="h-full w-full object-cover lg:w-1/2"
+          className="size-44 rounded object-contain"
         />
         <div className="flex w-full flex-col justify-between lg:flex-row">
-          <div className="mx-4 flex flex-col items-start justify-between space-y-2">
+          <div className="mx-4 flex flex-col flex-wrap items-start justify-between space-y-2">
             <div>
-              <div className="mt-2 flex items-center justify-between lg:justify-start">
-                <p className="text-2xl font-bold">{profile.name}</p>
+              <div className="flex items-center justify-between gap-4">
+                <p className="w-fit whitespace-nowrap text-4xl font-bold text-white">
+                  {profile.name}
+                </p>
                 {profile.hireable ? (
-                  <FaCheckCircle
-                    className="size-8 text-green-700 lg:mx-6"
-                    title="available for hire"
-                  />
+                  <div
+                    className="w-fit whitespace-nowrap rounded-full bg-nordic_light px-3 py-1 text-center text-xs text-nordic_blue"
+                    title={t("availableForHire")}
+                  >
+                    {t("availableForHire")}
+                  </div>
                 ) : (
-                  <GoXCircleFill
-                    className="size-8 text-red-700 lg:mx-6"
-                    title="not available for hire"
-                  />
+                  <div
+                    className="w-fit items-center whitespace-nowrap rounded-full bg-nordic_light px-3 py-1 text-center text-xs text-nordic_salmon"
+                    title={t("availableNotForHire")}
+                  >
+                    {t("availableNotForHire")}
+                  </div>
                 )}
               </div>
-              <div className="space-y-2 lg:space-y-0">
-                {profile.company && (
-                  <p className="text-xl"> {profile.company}</p>
-                )}
-                {profile.location && (
-                  <p className="text-xl">{profile.location} </p>
-                )}
-                {profile.bio && (
-                  <p className="w-full text-base lg:max-w-full lg:pt-24 lg:text-xl">
-                    {profile.bio}
-                  </p>
-                )}
-              </div>
+              {profile.bio && (
+                <p className="w-fit text-base text-nordic_salmon">
+                  {profile.bio}
+                </p>
+              )}
             </div>
-            <div className="mx-auto flex flex-wrap lg:mx-0">
-              {Array.from(uniqueLanguages).map((language) =>
-                language === undefined ||
-                langugaesWithNoLogo.includes(language) ? (
-                  <span className="m-0" />
-                ) : language === "less" ? (
-                  <i
-                    className={`devicon-less-plain-wordmark colored m-2 text-3xl lg:text-5xl`}
-                    title={`${language}`}
-                  ></i>
-                ) : language == "emacs lisp" ? (
-                  <i
-                    className={`devicon-emacs-original colored m-2 text-2xl lg:text-5xl`}
-                    title={`${language}`}
-                  ></i>
-                ) : language === "purescript" ? (
-                  <i
-                    className={`devicon-purescript-original colored m-2 text-2xl lg:text-5xl`}
-                    title={`${language}`}
-                  ></i>
-                ) : (
-                  <i
-                    className={`devicon-${switchLanguage(language)}-plain colored m-2 text-2xl lg:text-5xl`}
-                    title={`${language === "azuresqldatabase" ? "sql" : language}`}
-                  ></i>
-                ),
+            {profile.company && (
+              <div className="flex items-center gap-2">
+                <MdOutlineWorkOutline className="size-5 text-nordic_salmon" />
+                <p className="text-nordic_salmon"> {profile.company}</p>
+              </div>
+            )}
+            <div>
+              {profile.location && (
+                <div className="flex items-center gap-2">
+                  <span>
+                    <MdOutlinePinDrop className="text-sm text-nordic_blue" />
+                  </span>
+                  <span className="text-sm text-nordic_blue">
+                    {profile.location}{" "}
+                  </span>
+                </div>
               )}
             </div>
           </div>
           <div
-            className={`mt-6 flex flex-row-reverse lg:mt-0 lg:flex-col ${profile.blog && profile.email && profile.twitter_username ? "justify-center gap-12 lg:justify-between" : "justify-start gap-4 lg:gap-12"}`}
+            className={`flex flex-row flex-wrap items-center justify-center gap-2`}
           >
             {profile.html_url && (
               <Link
                 to={profile.html_url}
                 target="_blank"
                 title={`GitHub profile: ${profile.html_url}`}
+                className="cursor-pointer"
               >
-                <FaGithub className="size-12 lg:size-24" />
+                <div className="flex w-max items-center gap-2 rounded-lg bg-nordic_salmon px-3 py-1">
+                  <FaGithub className="size-6 text-nordic" />
+                  <span className="text-xs">GitHub profil</span>
+                </div>
               </Link>
             )}
             {profile.blog && (
@@ -177,7 +181,10 @@ const Profile = () => {
                 target="_blank"
                 title={`Website: ${profile.blog}`}
               >
-                <IoIosGlobe className="size-12 lg:size-24" />
+                <div className="flex w-max items-center gap-2 rounded-lg bg-nordic px-3 py-1">
+                  <IoIosGlobe className="size-6 text-nordic_blue" />
+                  <span className="text-xs text-white">Webbplats</span>
+                </div>
               </Link>
             )}
             {profile.twitter_username && (
@@ -187,7 +194,10 @@ const Profile = () => {
                 title={`X profile: ${profile.twitter_username}`}
                 aria-label={`See X profile: ${profile.twitter_username}`}
               >
-                <FaXTwitter className="size-12 lg:size-24" />
+                <div className="flex w-max items-center gap-2 rounded-lg bg-nordic_blue px-2 py-1">
+                  <FaXTwitter className="size-6 text-nordic" />
+                  {/* <span className="text-xs text-nordic">X / Twitter</span> */}
+                </div>
               </Link>
             )}
             {profile.email && (
@@ -196,18 +206,100 @@ const Profile = () => {
                 title={`Email: ${profile.email}`}
                 aria-label={`Send email to ${profile.email}`}
               >
-                <IoIosMail className="size-12 lg:size-24" />
+                <HiOutlineMail className="size-12 text-slate-300" />
               </a>
             )}
           </div>
         </div>
       </div>
-      <div className="mt-2 flex justify-center">
+      {!Array.from(uniqueLanguages).length ? (
+        <span className="hidden" />
+      ) : (
+        <div className="relative my-2 rounded-lg bg-nordic_shade p-4">
+          <div className="mb-2 flex items-center gap-2">
+            <FaCode className="size-4 text-nordic_salmon" />
+            <p className="my-2 text-xs uppercase text-nordic_salmon">
+              {t("techAndSkills")}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {Array.from(uniqueLanguages).map((language) =>
+              language === undefined ||
+              langugaesWithNoLogo.includes(language) ? (
+                <span className="hidden" />
+              ) : language === "less" ? (
+                <i
+                  className={`devicon-less-plain-wordmark colored flex size-[110px] flex-col items-center justify-center rounded-lg bg-nordic text-3xl lg:text-5xl`}
+                  title={`${language}`}
+                >
+                  <p className="mt-2 text-center text-xs text-white">
+                    {getLanguageName(String(language ?? ""))}
+                  </p>
+                </i>
+              ) : language == "emacs lisp" ? (
+                <i
+                  className={`devicon-emacs-original colored flex size-[110px] flex-col items-center justify-center rounded-lg bg-nordic text-2xl lg:text-5xl`}
+                  title={`${language}`}
+                >
+                  <p className="mt-2 text-center text-xs text-white">
+                    {getLanguageName(String(language ?? ""))}
+                  </p>
+                </i>
+              ) : language == "purescript" ? (
+                <i
+                  className={`devicon-purescript-original colored flex size-[110px] flex-col items-center justify-center rounded-lg bg-nordic text-2xl lg:text-5xl`}
+                  title={`${language}`}
+                >
+                  <p className="mt-2 text-center text-xs text-white">
+                    {getLanguageName(String(language ?? ""))}
+                  </p>
+                </i>
+              ) : language == "webassembly" ? (
+                <i
+                  className={`devicon-wasm-original colored colored flex size-[110px] flex-col items-center justify-center rounded-lg bg-nordic text-2xl lg:text-5xl`}
+                  title={`${language}`}
+                >
+                  <p className="mt-2 text-center text-xs text-white">
+                    {getLanguageName(String(language ?? ""))}
+                  </p>
+                </i>
+              ) : language == "fortran" ? (
+                <i
+                  className={`devicon-fortran-original colored flex size-[110px] flex-col items-center justify-center rounded-lg bg-nordic text-2xl lg:text-5xl`}
+                  title={`${language}`}
+                >
+                  <p className="mt-2 text-center text-xs text-white">
+                    {getLanguageName(String(language ?? ""))}
+                  </p>
+                </i>
+              ) : language === "purescript" ? (
+                <i
+                  className={`devicon-purescript-original colored m-2 text-2xl lg:text-5xl`}
+                  title={`${language}`}
+                ></i>
+              ) : (
+                <i
+                  className={`flex size-[110px] flex-col items-center justify-center rounded-lg bg-nordic devicon-${switchLanguage(language)}-plain colored text-2xl lg:text-5xl`}
+                  title={`${language === "azuresqldatabase" ? "sql" : language}`}
+                >
+                  <p className="mt-2 text-center text-xs text-slate-300">
+                    {getLanguageName(String(language ?? ""))}
+                  </p>
+                </i>
+              ),
+            )}
+          </div>
+        </div>
+      )}
+      <div className="mt-2 flex justify-end">
         <button
           onClick={() => addProfileToList(profile.id)}
-          className="w-full bg-slate-500 py-4 text-center text-white transition-colors duration-300 ease-in-out hover:bg-slate-400 lg:w-10/12"
+          className="flex w-fit items-center justify-start gap-2 overflow-hidden rounded-full bg-nordic_asccent p-4 text-left text-nordic_salmon hover:bg-nordic_shade"
         >
-          Add to list
+          <FaPlus className="size-6 text-nordic_blue" />
+          <span className="w-full text-nordic_blue">{t("addToList")}</span>
+          {/* <div className="text-nordic_blue w-0 shrink-0 -translate-x-4 overflow-hidden whitespace-nowrap opacity-0 transition-[width,transform,opacity] duration-300 ease-out group-hover:w-full group-hover:translate-x-0 group-hover:opacity-100">
+          </div> */}
         </button>
       </div>
     </div>
